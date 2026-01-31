@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Skill Gap Analyzer</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+        .skill-card {
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+        }
+        .skill-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+        }
+        .progress-bar {
+            transition: width 1s ease-in-out;
+        }
+        .level-badge {
+            font-size: 0.8em;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .novice { background: #dc3545; color: white; }
+        .beginner { background: #fd7e14; color: white; }
+        .intermediate { background: #ffc107; color: black; }
+        .proficient { background: #20c997; color: white; }
+        .expert { background: #198754; color: white; }
+        .question-box {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+        }
+        .option-label {
+            display: block;
+            padding: 12px 20px;
+            margin: 8px 0;
+
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option-label:hover {
+            background: #f1f3ff;
+            border-color: #667eea;
+        }
+        .option-label.selected {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .timer {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #667eea;
+            background: white;
+            padding: 10px 20px;
+
+            border-radius: 50px;
+            display: inline-block;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .nav-pills .nav-link {
+            border-radius: 50px;
+            padding: 10px 25px;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+        .nav-pills .nav-link.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-brain me-2"></i>
+                <strong>SkillGap AI</strong>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="container py-5">
+        <!-- Step 1: Student Info -->
+        <div id="step1" class="glass-card p-5 mb-5">
+            <h2 class="text-center mb-4">📝 Student Information</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Full Name *</label>
+                    <input type="text" class="form-control" id="studentName" 
+
+placeholder="Enter your name">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="studentEmail" placeholder="email@example.com">
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Education Level</label>
+                    <select class="form-select" id="educationLevel">
+                        <option value="High School">High School</option>
+                        <option value="Undergraduate" selected>Undergraduate</option>
+                        <option value="Graduate">Graduate</option>
+
+                        <option value="Professional">Professional</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Programming Experience</label>
+                    <select class="form-select" id="programmingExperience">
+                        <option value="0">0-1 years (Beginner)</option>
+                        <option value="1">1-2 years</option>
+                        <option value="2">2-3 years</option>
+                        <option value="3">3-5 years</option>
+                        <option value="4">5+ years (Advanced)</option>
+                    </select>
+
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Learning Style</label>
+                    <select class="form-select" id="learningStyle">
+                        <option value="Visual">Visual Learner</option>
+                        <option value="Textual">Textual Learner</option>
+                        <option value="Hands-on">Hands-on Learner</option>
+                        <option value="Mixed" selected>Mixed</option>
+                    </select>
+                </div>
+            </div>
+            <div class="text-center mt-4">
+                <button class="btn btn-primary btn-lg px-5" onclick="startAssessment()">
+                    Start Assessment <i class="fas 
+
+fa-arrow-right ms-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 2: Assessment -->
+        <div id="step2" class="glass-card p-5 mb-5" style="display: none;">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2>🧠 Skill Assessment</h2>
+                <div class="timer" id="timer">Time: <span id="timeDisplay">00:00</span></div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="progress" style="height: 10px;">
+                    <div id="progressBar" class="progress-bar progress-bar-striped 
+
+progress-bar-animated" 
+                         role="progressbar" style="width: 0%"></div>
+                </div>
+                <div class="d-flex justify-content-between mt-2">
+                    <small>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">15</span></small>
+                    <small id="skillTag" class="badge bg-primary">Skill: S1</small>
+                </div>
+            </div>
+            
+            <div id="questionContainer">
+                <!-- Questions will be loaded here -->
+            </div>
+            
+            <div class="d-flex justify-content-between mt-4">
+
+                <button class="btn btn-outline-secondary" onclick="previousQuestion()" id="prevBtn" disabled>
+                    <i class="fas fa-chevron-left me-2"></i>Previous
+                </button>
+                <button class="btn btn-primary" onclick="nextQuestion()" id="nextBtn">
+                    Next <i class="fas fa-chevron-right ms-2"></i>
+                </button>
+                <button class="btn btn-success" onclick="submitAssessment()" id="submitBtn" style="display: none;">
+                    <i class="fas fa-paper-plane me-2"></i>Submit Assessment
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 3: Results -->
+
+        <div id="step3" class="glass-card p-5 mb-5" style="display: none;">
+            <h2 class="text-center mb-4">📊 Your Skill Analysis</h2>
+            
+            <!-- Overall Score -->
+            <div class="row mb-5">
+                <div class="col-md-8">
+                    <h4>Overall Performance</h4>
+                    <div class="progress" style="height: 25px;">
+                        <div id="overallScoreBar" class="progress-bar" role="progressbar" style="width: 0%"></div>
+                    </div>
+                    <div class="d-flex justify-content-between mt-2">
+                        <span id="overallScoreText">0%</span>
+                        <span id="overallLevel" class="badge bg-
+
+secondary">Calculating...</span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="text-center">
+                        <div class="display-4" id="overallScore">0</div>
+                        <small>Overall Score</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Skill Breakdown -->
+            <h4 class="mb-4">Skill Breakdown</h4>
+            <div class="row" id="skillCards">
+                <!-- Skill cards will be loaded here -->
+            </div>
+            
+            <!-- Charts -->
+
+            <div class="row mt-5">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">Skill Distribution</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="radarChart"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-header">
+                            <h5 class="mb-0">Learning Path Timeline</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="timelineChart"></div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Learning Path -->
+            <div class="mt-5">
+                <h4 class="mb-4">🎯 Your Personalized Learning Path</h4>
+                <div class="list-group" id="learningPath">
+                    <!-- Learning path items will be loaded here -->
+                </div>
+            </div>
+            
+            <!-- AI Insights -->
+            <div class="mt-5">
+                <h4 class="mb-4">🤖 AI Insights & Recommendations</h4>
+                <div class="row" 
+
+id="insightsContainer">
+                    <!-- Insights will be loaded here -->
+                </div>
+            </div>
+            
+            <div class="text-center mt-5">
+                <button class="btn btn-primary me-3" onclick="downloadReport()">
+                    <i class="fas fa-download me-2"></i>Download Report
+                </button>
+                <button class="btn btn-outline-primary" onclick="startNewAssessment()">
+                    <i class="fas fa-redo me-2"></i>Start New Assessment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let questions = [];
+        let currentQuestionIndex = 0;
+        let responses = [];
+        let startTime;
+        let timerInterval;
+        let studentInfo = {};
+        let sessionId = '';
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Start timer for demo purposes
+            updateTimer();
+        });
+
+        // Step 1: Start Assessment
+        function startAssessment() {
+            // Collect student info
+
+            studentInfo = {
+                name: document.getElementById('studentName').value,
+                email: document.getElementById('studentEmail').value,
+                education_level: document.getElementById('educationLevel').value,
+                programming_experience: parseInt(document.getElementById('programmingExperience').value),
+                learning_style: document.getElementById('learningStyle').value
+            };
+
+            if (!studentInfo.name) {
+                alert('Please enter your name');
+                return;
+
+            }
+
+            // Show step 2
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+
+            // Start timer
+            startTime = Date.now();
+            timerInterval = setInterval(updateTimer, 1000);
+
+            // Load questions
+            loadQuestions();
+        }
+
+        // Load questions from API
+        async function loadQuestions() {
+
+            try {
+                const response = await fetch('/api/questions?count=15');
+                const data = await response.json();
+                
+                if (data.success) {
+                    questions = data.questions;
+                    responses = new Array(questions.length).fill(null);
+                    displayQuestion();
+                    updateProgress();
+                } else {
+                    alert('Error loading questions: ' + data.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to load questions. Please try again.');
+            }
+
+        }
+
+        // Display current question
+        function displayQuestion() {
+            if (currentQuestionIndex >= questions.length) return;
+
+            const question = questions[currentQuestionIndex];
+            const container = document.getElementById('questionContainer');
+            
+            let optionsHtml = '';
+            if (question.options && Array.isArray(question.options)) {
+                question.options.forEach((option, index) => {
+                    const isSelected = responses[currentQuestionIndex] === option;
+
+                    optionsHtml += `
+                        <label class="option-label ${isSelected ? 'selected' : ''}" 
+                               onclick="selectOption(${index})">
+                            <input type="radio" name="option" ${isSelected ? 'checked' : ''} 
+                                   style="display: none;">
+                            <span class="me-2">${String.fromCharCode(65 + index)}.</span>
+                            ${option}
+                        </label>
+                    `;
+                });
+            }
+
+            container.innerHTML = `
+                <div class="question-box">
+                    <h5>${question.question_text}</h5>
+                    <div class="options mt-4">
+
+                        ${optionsHtml}
+                    </div>
+                    <div class="mt-3 text-muted">
+                        <small>
+                            <i class="fas fa-tag me-1"></i> ${question.skill_tag} | 
+                            <i class="fas fa-star me-1"></i> Difficulty: ${question.difficulty}/5
+                        </small>
+                    </div>
+                </div>
+            `;
+
+            // Update UI
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = questions.length;
+
+            document.getElementById('skillTag').textContent = `Skill: ${question.skill_tag}`;
+            
+            // Update buttons
+            document.getElementById('prevBtn').disabled = currentQuestionIndex === 0;
+            document.getElementById('nextBtn').style.display = currentQuestionIndex < questions.length - 1 ? 'block' : 'none';
+            document.getElementById('submitBtn').style.display = currentQuestionIndex === questions.length - 1 ? 'block' : 'none';
+        }
+
+        // Select an option
+        function selectOption(optionIndex) {
+            const question = 
+
+questions[currentQuestionIndex];
+            const selectedOption = question.options[optionIndex];
+            
+            // Update response
+            responses[currentQuestionIndex] = selectedOption;
+            
+            // Update UI
+            const optionLabels = document.querySelectorAll('.option-label');
+            optionLabels.forEach((label, idx) => {
+                label.classList.toggle('selected', idx === optionIndex);
+            });
+            
+            // Auto-advance after 1 second if not last question
+            if (currentQuestionIndex < questions.length - 1) {
+                setTimeout(() => {
+
+                    nextQuestion();
+                }, 1000);
+            }
+        }
+
+        // Next question
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+                updateProgress();
+            }
+        }
+
+        // Previous question
+        function previousQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                displayQuestion();
+                updateProgress();
+
+            }
+        }
+
+        // Update progress bar
+        function updateProgress() {
+            const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.getElementById('progressBar').style.width = `${progress}%`;
+        }
+
+        // Update timer
+        function updateTimer() {
+            if (!startTime) return;
+            
+            const elapsed = Date.now() - startTime;
+            const minutes = Math.floor(elapsed / 60000);
+
+            const seconds = Math.floor((elapsed % 60000) / 1000);
+            
+            document.getElementById('timeDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        // Submit assessment
+        async function submitAssessment() {
+            clearInterval(timerInterval);
+            
+            // Prepare responses data
+            const totalTime = Date.now() - startTime;
+            const avgTimePerQuestion = Math.floor(totalTime / questions.length);
+            
+            const responseData = [];
+
+            questions.forEach((question, index) => {
+                const selectedAnswer = responses[index];
+                const isCorrect = selectedAnswer === question.correct_answer;
+                const timeTaken = avgTimePerQuestion + Math.floor(Math.random() * 30); // Simulated time variation
+                
+                responseData.push({
+                    question_id: question.question_id,
+                    selected_answer: selectedAnswer,
+                    is_correct: isCorrect ? 1 : 0,
+                    time_taken: timeTaken,
+                    confidence_level: Math.floor(Math.random() * 5) + 1, // Simulated confidence
+
+                    skill_tag: question.skill_tag
+                });
+            });
+
+            // Show loading
+            document.getElementById('step2').innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <h4>AI is analyzing your skills...</h4>
+                    <p class="text-muted">This may take a few seconds</p>
+                </div>
+            `;
+
+
+            try {
+                // Send data to server
+                const response = await fetch('/api/submit-assessment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        student_info: studentInfo,
+                        responses: responseData
+                    })
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    sessionId = result.session_id;
+
+                    showResults(result);
+                } else {
+                    alert('Error submitting assessment: ' + result.error);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Failed to submit assessment. Please try again.');
+            }
+        }
+
+        // Show results
+        function showResults(result) {
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('step3').style.display = 'block';
+            
+
+            // Update overall score
+            const overallScore = result.analysis.overall_score || 0;
+            document.getElementById('overallScore').textContent = Math.round(overallScore);
+            document.getElementById('overallScoreText').textContent = `${Math.round(overallScore)}%`;
+            document.getElementById('overallScoreBar').style.width = `${overallScore}%`;
+            
+            // Set level badge
+            const levelBadge = document.getElementById('overallLevel');
+            if (overallScore >= 80) {
+                levelBadge.className = 'badge proficient';
+                levelBadge.textContent = 
+
+'EXPERT';
+            } else if (overallScore >= 60) {
+                levelBadge.className = 'badge intermediate';
+                levelBadge.textContent = 'PROFICIENT';
+            } else if (overallScore >= 40) {
+                levelBadge.className = 'badge beginner';
+                levelBadge.textContent = 'INTERMEDIATE';
+            } else {
+                levelBadge.className = 'badge novice';
+                levelBadge.textContent = 'BEGINNER';
+            }
+            
+            // Create skill cards
+            const skillCardsContainer = document.getElementById('skillCards');
+
+            skillCardsContainer.innerHTML = '';
+            
+            const skillScores = result.analysis.skill_scores || {};
+            const skillNames = {
+                'S1': 'Logic & Flow',
+                'S2': 'Variables & Data Types',
+                'S3': 'Conditional Statements',
+                'S4': 'Loops & Iteration',
+                'S5': 'Functions & Modularity',
+                'S6': 'Debugging',
+                'S7': 'Data Structures',
+                'S8': 'Algorithms',
+                'S9': 'OOP',
+                'S10': 'File Handling'
+            };
+            
+            Object.entries(skillScores).forEach(([skillCode, data]) => {
+                if (typeof data === 'object' && 
+
+data.final_score !== undefined) {
+                    const score = data.final_score;
+                    const level = data.level || 'Beginner';
+                    
+                    const levelClass = level.toLowerCase();
+                    const skillName = skillNames[skillCode] || skillCode;
+                    
+                    const cardHtml = `
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card skill-card h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title">${skillName}</h6>
+                                    <div class="progress mb-2" style="height: 10px;">
+                                        <div 
+
+class="progress-bar bg-${score >= 70 ? 'success' : score >= 40 ? 'warning' : 'danger'}" 
+                                             role="progressbar" style="width: ${score}%"></div>
+                                    </div>
+                                    <div class="d-flex justify-content-between">
+                                        <small>${Math.round(score)}%</small>
+                                        <span class="level-badge ${levelClass}">${level}</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                    
+                    skillCardsContainer.innerHTML += cardHtml;
+
+                }
+            });
+            
+            // Create radar chart
+            createRadarChart(skillScores, skillNames);
+            
+            // Create timeline
+            createTimelineChart(result.learning_path);
+            
+            // Create learning path
+            const learningPathContainer = document.getElementById('learningPath');
+            learningPathContainer.innerHTML = '';
+            
+            if (result.learning_path && Array.isArray(result.learning_path)) {
+                result.learning_path.forEach((item, index) => {
+                    if (item.type === 'project') {
+                        learningPathContainer.innerHTML += `
+                            <div class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">🎯 Final Project: ${item.project}</h6>
+                                    <small class="text-muted">${item.estimated_time_hours} hours</small>
+                                </div>
+                                <p class="mb-1">Apply all learned skills in a real project</p>
+                            </div>
+                        `;
+                    } else if (item.skill) {
+                        learningPathContainer.innerHTML += `
+
+                            <div class="list-group-item list-group-item-action">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1">${index + 1}. ${item.skill_name}</h6>
+                                    <small class="text-muted">${item.estimated_time_hours} hours</small>
+                                </div>
+                                <p class="mb-1">Current: ${item.current_level} → Target: ${item.target_level}</p>
+                                <small class="text-muted">
+                                    <strong>Resources:</strong> ${item.resources.join(', ')}
+                                </small>
+                            </div>
+                        `;
+
+                    }
+                });
+            }
+            
+            // Create insights
+            const insightsContainer = document.getElementById('insightsContainer');
+            insightsContainer.innerHTML = '';
+            
+            const insights = result.analysis.insights || [
+                'Focus on foundational skills first',
+                'Practice coding regularly',
+                'Work on real projects'
+            ];
+            
+            insights.forEach(insight => {
+                insightsContainer.innerHTML += `
+                    <div class="col-md-6 mb-3">
+                        <div class="card h-100">
+
+                            <div class="card-body">
+                                <p class="card-text">${insight}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Create radar chart
+        function createRadarChart(skillScores, skillNames) {
+            const skills = Object.keys(skillNames);
+            const scores = skills.map(skill => {
+                const data = skillScores[skill];
+                return data && typeof data === 
+
+'object' ? data.final_score || 0 : 0;
+            });
+            
+            const data = [{
+                type: 'scatterpolar',
+                r: scores,
+                theta: skills.map(s => skillNames[s]),
+                fill: 'toself',
+                name: 'Your Skills'
+            }];
+            
+            const layout = {
+                polar: {
+                    radialaxis: {
+                        visible: true,
+                        range: [0, 100]
+                    }
+                },
+                showlegend: false,
+                height: 300
+
+            };
+            
+            Plotly.newPlot('radarChart', data, layout);
+        }
+
+        // Create timeline chart
+        function createTimelineChart(learningPath) {
+            if (!learningPath || !Array.isArray(learningPath)) return;
+            
+            const tasks = learningPath
+                .filter(item => item.skill)
+                .map((item, index) => ({
+                    Task: item.skill_name,
+                    Start: index,
+                    Finish: index + (item.estimated_time_hours || 1),
+                    Resource: item.current_level
+                }));
+
+            
+            const data = [{
+                type: 'scatter',
+                mode: 'lines+markers',
+                x: tasks.map(t => t.Finish),
+                y: tasks.map(t => t.Task),
+                text: tasks.map(t => `${t.Task}: ${t.Finish - t.Start} hours`),
+                marker: { size: 12 },
+                line: { width: 3 }
+            }];
+            
+            const layout = {
+                title: 'Learning Path Timeline',
+                xaxis: { title: 'Hours Required' },
+                yaxis: { title: 'Skills' },
+                height: 300
+            };
+            
+            Plotly.newPlot('timelineChart', data, layout);
+
+        }
+
+        // Download report
+        function downloadReport() {
+            alert('Report download feature would be implemented here!');
+            // In a real implementation, this would generate a PDF report
+        }
+
+        // Start new assessment
+        function startNewAssessment() {
+            // Reset everything
+            questions = [];
+            currentQuestionIndex = 0;
+            responses = [];
+            studentInfo = {};
+            sessionId = '';
+            
+            // Show step 1
+            
+
+document.getElementById('step3').style.display = 'none';
+            document.getElementById('step1').style.display = 'block';
+            
+            // Reset form
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentEmail').value = '';
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/
+
+bootstrap.bundle.min.js"></script>
+</body>
+</html>

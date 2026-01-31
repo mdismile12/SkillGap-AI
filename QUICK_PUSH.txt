@@ -1,0 +1,78 @@
+# 🚀 Quick GitHub Push - Copy & Paste Commands
+
+## For Experienced Users - Complete Script
+
+Open PowerShell and copy-paste these commands one by one:
+
+```powershell
+# 1. Navigate to project
+cd C:\AI_INNOVATION_HACK
+
+# 2. Configure git (first time only)
+git config --global user.name "Your Full Name"
+git config --global user.email "your.email@gmail.com"
+
+# 3. Initialize repository
+git init
+
+# 4. Verify .gitignore exists
+ls .gitignore
+
+# 5. Check what will be committed
+git status
+
+# 6. Stage all files
+git add .
+
+# 7. Create initial commit
+git commit -m "Initial commit: AI Skill Assessment Platform with ML-based evaluation"
+
+# 8. Add GitHub remote (REPLACE with your repo URL)
+git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+
+# 9. Rename branch to main
+git branch -M main
+
+# 10. Push to GitHub
+git push -u origin main
+```
+
+---
+
+## Your GitHub Repository URL Template
+
+Get the correct URL from your newly created GitHub repository:
+
+```
+https://github.com/YOUR_GITHUB_USERNAME/AI-Skill-Assessment-Platform.git
+```
+
+**Example:**
+```
+https://github.com/john-doe/AI-Skill-Assessment-Platform.git
+```
+
+---
+
+## After Push - Verify Success
+
+✅ Your files appear on GitHub
+✅ README.md is visible
+✅ No `venv_local/` folder
+✅ No database files
+✅ No .pkl model files
+✅ No report files
+
+---
+
+## For Future Updates
+
+```powershell
+git add .
+git commit -m "Description of changes"
+git push origin main
+```
+
+---
+
+**That's it! Your project is on GitHub! 🎉**

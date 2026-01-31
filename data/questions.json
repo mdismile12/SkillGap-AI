@@ -1,0 +1,126 @@
+[
+  {
+    "question_id": 1,
+    "question_text": "What is the output of: print(2 + 3 * 2)?",
+    "question_type": "MCQ",
+    "options": ["10", "8", "7", "Error"],
+    "correct_answer": "8",
+    "explanation": "Multiplication has higher precedence than addition, so 3*2=6, then 2+6=8",
+    "skill_tag": "S1",
+    "subskill_tag": "S1.1",
+    "difficulty": 2,
+    "time_estimate": 45
+  },
+  {
+    "question_id": 2,
+    "question_text": "Which data type is mutable in Python?",
+    "question_type": "MCQ",
+    "options": ["int", "string", "list", "tuple"],
+    "correct_answer": "list",
+    "explanation": "Lists are mutable (can be changed), while ints, strings, and tuples are immutable",
+    "skill_tag": "S2",
+    "subskill_tag": "S2.2",
+    "difficulty": 3,
+    "time_estimate": 60
+  },
+  {
+    "question_id": 3,
+    "question_text": "What will this code print: if 5 > 3: print('Yes') else: print('No')",
+    "question_type": "MCQ",
+    "options": ["Yes", "No", "Error", "None"],
+    "correct_answer": "Yes",
+    "explanation": "5 is greater than 3, so the condition is True and 'Yes' is printed",
+
+    "skill_tag": "S3",
+    "subskill_tag": "S3.1",
+    "difficulty": 1,
+    "time_estimate": 30
+  },
+  {
+    "question_id": 4,
+    "question_text": "How many times will 'Hello' be printed?\nfor i in range(3):\n    print('Hello')",
+    "question_type": "MCQ",
+    "options": ["2", "3", "4", "Error"],
+    "correct_answer": "3",
+    "explanation": "range(3) generates numbers 0, 1, 2 - so the loop runs 3 times",
+    "skill_tag": "S4",
+    "subskill_tag": "S4.1",
+    "difficulty": 2,
+    "time_estimate": 60
+  },
+  {
+
+    "question_id": 5,
+    "question_text": "What does this function return?\ndef add(a, b=5):\n    return a + b\nprint(add(3))",
+    "question_type": "MCQ",
+    "options": ["8", "3", "Error", "None"],
+    "correct_answer": "8",
+    "explanation": "b has default value 5, so add(3) returns 3 + 5 = 8",
+    "skill_tag": "S5",
+    "subskill_tag": "S5.1",
+    "difficulty": 3,
+    "time_estimate": 75
+  },
+  {
+    "question_id": 6,
+    "question_text": "What's wrong with this code?\ntry:\n    x = 10 / 0\nexcept:\n    print('Error')\nfinally:\n    print('Done')",
+    "question_type": "MCQ",
+    "options": ["Nothing", "No exception type specified", "Finally should be before except", "Division by zero"],
+    "correct_answer": "No exception type specified",
+    "explanation": "It's better to specify the exception type (ZeroDivisionError) instead of catching all exceptions",
+    "skill_tag": "S6",
+    "subskill_tag": "S6.1",
+    "difficulty": 4,
+    "time_estimate": 90
+  },
+  {
+    "question_id": 7,
+    "question_text": "Which data structure uses key-value pairs?",
+    "question_type": "MCQ",
+    "options": ["List", "Tuple", "Dictionary", "Set"],
+    "correct_answer": "Dictionary",
+    "explanation": "Dictionaries store data as key-value pairs, lists and tuples use indices, sets store unique values",
+    "skill_tag": "S7",
+    "subskill_tag": "S7.1",
+    "difficulty": 2,
+    "time_estimate": 45
+  },
+  {
+    "question_id": 8,
+    "question_text": "What's the time complexity of linear search?",
+    "question_type": "MCQ",
+    "options": ["O(1)", "O(log n)", "O(n)", "O(n²)"],
+    "correct_answer": "O(n)",
+    "explanation": "Linear search checks each element once in worst case, so time complexity is O(n)",
+    "skill_tag": "S8",
+    "subskill_tag": "S8.1",
+    "difficulty": 4,
+
+    "time_estimate": 75
+  },
+  {
+    "question_id": 9,
+    "question_text": "What is encapsulation in OOP?",
+    "question_type": "MCQ",
+    "options": ["Hiding implementation details", "Inheriting properties", "Multiple forms", "Creating objects"],
+    "correct_answer": "Hiding implementation details",
+    "explanation": "Encapsulation is bundling data and methods that work on that data within one unit and restricting access",
+    "skill_tag": "S9",
+    "subskill_tag": "S9.1",
+    "difficulty": 3,
+    "time_estimate": 60
+  },
+  {
+
+    "question_id": 10,
+    "question_text": "How do you open a file for reading in Python?",
+    "question_type": "MCQ",
+    "options": ["open('file.txt', 'r')", "read('file.txt')", "open('file.txt', 'w')", "file.read('file.txt')"],
+    "correct_answer": "open('file.txt', 'r')",
+    "explanation": "The open() function with 'r' mode is used to open a file for reading",
+    "skill_tag": "S10",
+    "subskill_tag": "S10.1",
+    "difficulty": 2,
+    "time_estimate": 45
+  }
+]
